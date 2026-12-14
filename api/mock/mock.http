@@ -1,0 +1,173 @@
+@baseUrl = http://localhost:3000/api
+@password = Password123!
+@tokenReferente = {{loginReferente.response.body.token}}
+@tokenDipendente = {{loginDipendente.response.body.token}}
+@idCorso = {{nuovoCorso.response.body.id}}
+@idAssegnazione = {{nuovaAssegnazione.response.body.id}}
+
+### Login referente
+# @name loginReferente
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+
+{
+  "email": "laura.bianchi@academy.example",
+  "password": "{{password}}"
+}
+
+### Login dipendente (Mario)
+# @name loginDipendente
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+
+{
+  "email": "mario.rossi@academy.example",
+  "password": "{{password}}"
+}
+
+### Login con password sbagliata (401)
+POST {{baseUrl}}/utenti/login
+Content-Type: application/json
+
+{
+  "email": "mario.rossi@academy.example",
+  "password": "sbagliata"
+}
+
+### Registrazione (crea un dipendente)
+POST {{baseUrl}}/utenti/register
+Content-Type: application/json
+
+{
+  "nome": "Anna",
+  "cognome": "Gallo",
+  "email": "anna.gallo.{{$timestamp}}@academy.example",
+  "password": "{{password}}"
+}
+
+### Utente collegato
+GET {{baseUrl}}/utenti/me
+Authorization: Bearer {{tokenDipendente}}
+
+### Elenco dipendenti (referente)
+GET {{baseUrl}}/utenti/dipendenti
+Authorization: Bearer {{tokenReferente}}
+
+### Categorie
+GET {{baseUrl}}/categorie
+Authorization: Bearer {{tokenReferente}}
+
+### Catalogo corsi attivi di Sicurezza (referente)
+GET {{baseUrl}}/corsi?categoriaId=1&attivo=true
+Authorization: Bearer {{tokenReferente}}
+
+### Catalogo corsi visto da un dipendente (403)
+GET {{baseUrl}}/corsi
+Authorization: Bearer {{tokenDipendente}}
+
+### Nuovo corso
+# @name nuovoCorso
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Corso antincendio",
+  "descrizione": "Uso degli estintori e piano di evacuazione.",
+  "categoriaId": 1,
+  "durataOre": 4,
+  "obbligatorio": true
+}
+
+### Corso con durata zero (400)
+POST {{baseUrl}}/corsi
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Corso sbagliato",
+  "categoriaId": 1,
+  "durataOre": 0
+}
+
+### Modifica corso
+PUT {{baseUrl}}/corsi/{{idCorso}}
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "titolo": "Corso antincendio (rischio medio)",
+  "descrizione": "Uso degli estintori e piano di evacuazione.",
+  "categoriaId": 1,
+  "durataOre": 8,
+  "obbligatorio": true
+}
+
+### Assegna il nuovo corso a Mario
+# @name nuovaAssegnazione
+POST {{baseUrl}}/assegnazioni
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corsoId": {{idCorso}},
+  "dipendenteId": 2,
+  "dataAssegnazione": "{{$datetime 'YYYY-MM-DD'}}",
+  "dataScadenza": "2027-01-31"
+}
+
+### Assegnare un corso non attivo (400)
+POST {{baseUrl}}/assegnazioni
+Authorization: Bearer {{tokenReferente}}
+Content-Type: application/json
+
+{
+  "corsoId": 6,
+  "dipendenteId": 2,
+  "dataAssegnazione": "{{$datetime 'YYYY-MM-DD'}}",
+  "dataScadenza": "2027-01-31"
+}
+
+### Eliminare un corso con assegnazioni (409)
+DELETE {{baseUrl}}/corsi/{{idCorso}}
+Authorization: Bearer {{tokenReferente}}
+
+### Disattiva il corso
+PUT {{baseUrl}}/corsi/{{idCorso}}/disattiva
+Authorization: Bearer {{tokenReferente}}
+
+### I miei corsi da completare (Mario)
+GET {{baseUrl}}/assegnazioni?stato=In%20corso
+Authorization: Bearer {{tokenDipendente}}
+
+### Assegnazioni di Luca scadute (referente)
+GET {{baseUrl}}/assegnazioni?dipendenteId=4&stato=Scaduto
+Authorization: Bearer {{tokenReferente}}
+
+### Mario apre un'assegnazione di un altro dipendente (404)
+GET {{baseUrl}}/assegnazioni/1
+Authorization: Bearer {{tokenDipendente}}
+
+### Mario completa la nuova assegnazione
+PUT {{baseUrl}}/assegnazioni/{{idAssegnazione}}/completa
+Authorization: Bearer {{tokenDipendente}}
+
+### Annullare un'assegnazione completata (409)
+PUT {{baseUrl}}/assegnazioni/{{idAssegnazione}}/annulla
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche da luglio a dicembre 2026
+GET {{baseUrl}}/statistiche/academy?da=2026-07&a=2026-12
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche di novembre per la categoria Sicurezza (come l'esempio della traccia)
+GET {{baseUrl}}/statistiche/academy?mese=2026-11&categoria=Sicurezza
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche di un dipendente (Luca) da settembre
+GET {{baseUrl}}/statistiche/academy?da=2026-09&dipendenteId=4
+Authorization: Bearer {{tokenReferente}}
+
+### Statistiche viste da un dipendente (403)
+GET {{baseUrl}}/statistiche/academy
+Authorization: Bearer {{tokenDipendente}}

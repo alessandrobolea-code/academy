@@ -1,0 +1,1170 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Academy aziendale API",
+    "version": "1.0.0",
+    "description": "Credenziali di test: password Password123! per tutti. Referente: laura.bianchi@academy.example. Dipendenti: mario.rossi, giulia.verdi, luca.esposito, sara.colombo @academy.example. Fai login, copia il token e premi Authorize."
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "responses": {
+      "Errore": {
+        "description": "Errore",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "errore": {
+                  "type": "string",
+                  "example": "Assegnazione non trovata"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Utente": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "cognome": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "ruolo": {
+            "type": "string",
+            "enum": [
+              "Dipendente",
+              "Referente"
+            ]
+          }
+        }
+      },
+      "Categoria": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "nome": {
+            "type": "string",
+            "example": "Sicurezza"
+          }
+        }
+      },
+      "CorsoInput": {
+        "type": "object",
+        "required": [
+          "titolo",
+          "categoriaId",
+          "durataOre"
+        ],
+        "properties": {
+          "titolo": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "Corso antincendio"
+          },
+          "descrizione": {
+            "type": "string",
+            "nullable": true,
+            "example": "Uso degli estintori"
+          },
+          "categoriaId": {
+            "type": "integer",
+            "example": 1
+          },
+          "durataOre": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 4,
+            "maximum": 1000
+          },
+          "obbligatorio": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "Corso": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "titolo": {
+            "type": "string"
+          },
+          "descrizione": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoria": {
+            "$ref": "#/components/schemas/Categoria"
+          },
+          "durataOre": {
+            "type": "integer"
+          },
+          "obbligatorio": {
+            "type": "boolean"
+          },
+          "attivo": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AssegnazioneInput": {
+        "type": "object",
+        "required": [
+          "corsoId",
+          "dipendenteId",
+          "dataAssegnazione",
+          "dataScadenza"
+        ],
+        "properties": {
+          "corsoId": {
+            "type": "integer",
+            "example": 3
+          },
+          "dipendenteId": {
+            "type": "integer",
+            "example": 2
+          },
+          "dataAssegnazione": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-12-01"
+          },
+          "dataScadenza": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-31"
+          }
+        }
+      },
+      "Assegnazione": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "stato": {
+            "type": "string",
+            "enum": [
+              "In corso",
+              "Completato",
+              "Scaduto",
+              "Annullato"
+            ]
+          },
+          "dataAssegnazione": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataScadenza": {
+            "type": "string",
+            "format": "date"
+          },
+          "dataCompletamento": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "corso": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "titolo": {
+                "type": "string"
+              },
+              "descrizione": {
+                "type": "string",
+                "nullable": true
+              },
+              "durataOre": {
+                "type": "integer"
+              },
+              "obbligatorio": {
+                "type": "boolean"
+              },
+              "categoria": {
+                "$ref": "#/components/schemas/Categoria"
+              }
+            }
+          },
+          "dipendente": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "nome": {
+                "type": "string"
+              },
+              "cognome": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "RigaStatistica": {
+        "type": "object",
+        "properties": {
+          "mese": {
+            "type": "string",
+            "example": "2026-11"
+          },
+          "categoria": {
+            "type": "string",
+            "example": "Sicurezza"
+          },
+          "numeroAssegnazioni": {
+            "type": "integer",
+            "example": 7
+          },
+          "numeroCompletamenti": {
+            "type": "integer",
+            "example": 2
+          },
+          "percentualeCompletamento": {
+            "type": "number",
+            "example": 28.57
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/utenti/register": {
+      "post": {
+        "tags": [
+          "Utenti"
+        ],
+        "summary": "Registrazione come Dipendente o Referente (se il ruolo manca: Dipendente)",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "nome",
+                  "cognome",
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "nome": {
+                    "type": "string",
+                    "example": "Anna"
+                  },
+                  "cognome": {
+                    "type": "string",
+                    "example": "Gallo"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "anna.gallo@academy.example"
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 8,
+                    "example": "Password123!"
+                  },
+                  "ruolo": {
+                    "type": "string",
+                    "enum": [
+                      "Dipendente",
+                      "Referente"
+                    ],
+                    "example": "Dipendente"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Utente creato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Utente"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "409": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/utenti/login": {
+      "post": {
+        "tags": [
+          "Utenti"
+        ],
+        "summary": "Login: restituisce il token JWT",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "password"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "laura.bianchi@academy.example"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "Password123!"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token e utente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    },
+                    "utente": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "ruolo": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/utenti/me": {
+      "get": {
+        "tags": [
+          "Utenti"
+        ],
+        "summary": "Utente collegato",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Utente"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/utenti/dipendenti": {
+      "get": {
+        "tags": [
+          "Utenti"
+        ],
+        "summary": "Elenco dei dipendenti (solo referenti)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Utente"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/categorie": {
+      "get": {
+        "tags": [
+          "Categorie"
+        ],
+        "summary": "Elenco delle categorie",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Categoria"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/corsi": {
+      "get": {
+        "tags": [
+          "Corsi"
+        ],
+        "summary": "Catalogo corsi con filtri (solo referenti)",
+        "parameters": [
+          {
+            "name": "categoriaId",
+            "in": "query",
+            "required": false,
+            "description": "Categoria",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "attivo",
+            "in": "query",
+            "required": false,
+            "description": "true o false",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Corso"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Corsi"
+        ],
+        "summary": "Nuovo corso (solo referenti)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorsoInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Corso"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/corsi/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Corsi"
+        ],
+        "summary": "Dettaglio corso",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Corso"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "404": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Corsi"
+        ],
+        "summary": "Modifica corso",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorsoInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Corso"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "404": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Corsi"
+        ],
+        "summary": "Elimina corso (409 se ha assegnazioni)",
+        "responses": {
+          "204": {
+            "description": "Eliminato"
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "404": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "409": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/corsi/{id}/disattiva": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "Corsi"
+        ],
+        "summary": "Disattiva corso (non più assegnabile)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Corso"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "404": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/corsi/{id}/attiva": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "Corsi"
+        ],
+        "summary": "Riattiva corso",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Corso"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "404": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/assegnazioni": {
+      "get": {
+        "tags": [
+          "Assegnazioni"
+        ],
+        "summary": "Dipendente: le proprie. Referente: tutte",
+        "parameters": [
+          {
+            "name": "stato",
+            "in": "query",
+            "required": false,
+            "description": "Stato",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "In corso",
+                "Completato",
+                "Scaduto",
+                "Annullato"
+              ]
+            }
+          },
+          {
+            "name": "categoriaId",
+            "in": "query",
+            "required": false,
+            "description": "Categoria del corso",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "corsoId",
+            "in": "query",
+            "required": false,
+            "description": "Corso",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "dipendenteId",
+            "in": "query",
+            "required": false,
+            "description": "Dipendente (solo referenti; ignorato per i dipendenti)",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "scadenzaEntro",
+            "in": "query",
+            "required": false,
+            "description": "Scadenza entro questa data",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Assegnazione"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Assegnazioni"
+        ],
+        "summary": "Assegna un corso attivo a un dipendente (solo referenti)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssegnazioneInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assegnazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/assegnazioni/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Assegnazioni"
+        ],
+        "summary": "Dettaglio (404 se è di un altro dipendente)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assegnazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "404": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Assegnazioni"
+        ],
+        "summary": "Modifica (solo referenti, solo se In corso o Scaduto)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssegnazioneInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assegnazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "404": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "409": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Assegnazioni"
+        ],
+        "summary": "Elimina (solo referenti)",
+        "responses": {
+          "204": {
+            "description": "Eliminata"
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "404": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/assegnazioni/{id}/completa": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "Assegnazioni"
+        ],
+        "summary": "Il dipendente segna come completato un proprio corso",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assegnazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "404": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "409": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/assegnazioni/{id}/annulla": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
+      "put": {
+        "tags": [
+          "Assegnazioni"
+        ],
+        "summary": "Annulla (solo referenti, solo se In corso o Scaduto)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assegnazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "404": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "409": {
+            "$ref": "#/components/responses/Errore"
+          }
+        }
+      }
+    },
+    "/statistiche/academy": {
+      "get": {
+        "tags": [
+          "Statistiche"
+        ],
+        "summary": "Assegnati, completati e % per mese e categoria (solo referenti)",
+        "parameters": [
+          {
+            "name": "da",
+            "in": "query",
+            "required": false,
+            "description": "Primo mese del periodo (AAAA-MM)",
+            "schema": {
+              "type": "string",
+              "example": "2026-07"
+            }
+          },
+          {
+            "name": "a",
+            "in": "query",
+            "required": false,
+            "description": "Ultimo mese del periodo (AAAA-MM)",
+            "schema": {
+              "type": "string",
+              "example": "2026-12"
+            }
+          },
+          {
+            "name": "mese",
+            "in": "query",
+            "required": false,
+            "description": "Un solo mese (AAAA-MM), in alternativa a da/a",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoria",
+            "in": "query",
+            "required": false,
+            "description": "Nome della categoria",
+            "schema": {
+              "type": "string",
+              "example": "Sicurezza"
+            }
+          },
+          {
+            "name": "dipendenteId",
+            "in": "query",
+            "required": false,
+            "description": "Dipendente",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RigaStatistica"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "401": {
+            "$ref": "#/components/responses/Errore"
+          },
+          "403": {
+            "$ref": "#/components/responses/Errore"
+          }
+        },
+        "description": "Filtri: periodo con da/a (mesi AAAA-MM) oppure mese (come da=a=mese), categoria per nome, dipendente. mese insieme a da/a risponde 400. Le assegnazioni annullate non sono contate. Anche \"a\" prima di \"da\" risponde 400."
+      }
+    }
+  }
+}
